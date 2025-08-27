@@ -3,12 +3,6 @@ const nextConfig = {
   experimental: {
     serverComponentsExternalPackages: ['@google/generative-ai'],
   },
-  api: {
-    bodyParser: {
-      sizeLimit: '10mb', // Increase limit for CSV files
-    },
-    responseLimit: false,
-  },
   webpack: (config) => {
     config.resolve.fallback = {
       ...config.resolve.fallback,

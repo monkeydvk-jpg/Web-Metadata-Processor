@@ -59,10 +59,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Read and parse CSV file
     const csvContent = fs.readFileSync(csvFile.filepath, 'utf-8');
     
-    const parsedData: ParsedData = Papa.parse(csvContent, {
+    const parsedData = Papa.parse<CsvRow>(csvContent, {
       header: true,
-      skipEmptyLines: true,
-      encoding: 'utf-8'
+      skipEmptyLines: true
     });
 
     if (parsedData.errors.length > 0) {

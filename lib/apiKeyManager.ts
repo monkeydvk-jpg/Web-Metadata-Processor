@@ -7,7 +7,8 @@ export class ApiKeyManager {
 
   addKeys(keys: string[]): void {
     const validKeys = keys.filter(key => key.trim().length > 0);
-    this.keys = [...new Set(validKeys)]; // Remove duplicates
+    // Remove duplicates using Array.from instead of spread operator
+    this.keys = Array.from(new Set(validKeys));
     this.currentIndex = 0;
   }
 
