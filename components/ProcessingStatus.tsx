@@ -4,6 +4,7 @@ interface ProcessingResult {
   status: string;
   message: string;
   downloadUrl?: string;
+  csvData?: string; // CSV data returned directly
   rowsProcessed?: number;
 }
 
@@ -13,6 +14,25 @@ interface ProcessingStatusProps {
 }
 
 export default function ProcessingStatus({ processing, result }: ProcessingStatusProps) {
+  const downloadCsv = () => {
+    if (!result?.csvData) return;
+    
+    const blob = new Blob([result.csvData], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const filename = `updated_metadata_${timestamp}.csv`;
+    
+    link.setAttribute('href', url);
+    link.setAttribute('download', filename);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   if (processing) {
     return (
       <div className={styles.section}>
@@ -41,16 +61,25 @@ export default function ProcessingStatus({ processing, result }: ProcessingStatu
       {result.status === 'success' && result.rowsProcessed && (
         <div className={styles.stats}>
           <p><strong>Rows processed:</strong> {result.rowsProcessed}</p>
-          {result.downloadUrl && (
+          {(result.csvData || result.downloadUrl) && (
             <div className={styles.downloadSection}>
               <p>Your updated CSV file is ready!</p>
-              <a 
-                href={result.downloadUrl}
-                download
-                className={`${styles.button} ${styles.successButton}`}
-              >
-                📥 Download Updated CSV
-              </a>
+              {result.csvData ? (
+                <button 
+                  onClick={downloadCsv}
+                  className={`${styles.button} ${styles.successButton}`}
+                >
+                  📥 Download Updated CSV
+                </button>
+              ) : (
+                <a 
+                  href={result.downloadUrl}
+                  download
+                  className={`${styles.button} ${styles.successButton}`}
+                >
+                  📥 Download Updated CSV
+                </a>
+              )}
             </div>
           )}
         </div>

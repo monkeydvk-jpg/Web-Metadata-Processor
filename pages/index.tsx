@@ -9,6 +9,7 @@ interface ProcessingResult {
   status: string;
   message: string;
   downloadUrl?: string;
+  csvData?: string;
   rowsProcessed?: number;
 }
 

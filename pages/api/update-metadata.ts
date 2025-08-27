@@ -33,14 +33,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
+    // Use /tmp for serverless environments (Vercel, AWS Lambda, etc.)
+    const uploadDir = '/tmp';
     const form = new IncomingForm({
-      uploadDir: path.join(process.cwd(), 'tmp'),
+      uploadDir,
       keepExtensions: true,
       maxFileSize: 10 * 1024 * 1024, // 10MB limit
     });
 
-    // Ensure upload directory exists
-    const uploadDir = path.join(process.cwd(), 'tmp');
+    // Ensure upload directory exists (should always exist in serverless)
     if (!fs.existsSync(uploadDir)) {
       fs.mkdirSync(uploadDir, { recursive: true });
     }
@@ -112,27 +113,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Convert back to CSV
     const updatedCsv = Papa.unparse(csvData);
     
-    // Save the updated CSV
-    const outputDir = path.join(process.cwd(), 'public', 'outputs');
-    if (!fs.existsSync(outputDir)) {
-      fs.mkdirSync(outputDir, { recursive: true });
-    }
-    
-    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-    const outputFilename = `updated_metadata_${timestamp}.csv`;
-    const outputPath = path.join(outputDir, outputFilename);
-    
-    fs.writeFileSync(outputPath, updatedCsv, 'utf-8');
-
     // Clean up uploaded file
     fs.unlinkSync(csvFile.filepath);
 
-    console.log(`Successfully saved updated metadata to ${outputPath}`);
+    console.log(`Successfully processed ${csvData.length} rows`);
     
+    // Return CSV data directly instead of saving to file
+    // This works better in serverless environments
     return res.status(200).json({
       status: 'success',
       message: 'Metadata updated successfully',
-      downloadUrl: `/outputs/${outputFilename}`,
+      csvData: updatedCsv, // Send CSV data directly
       rowsProcessed: csvData.length
     });
 
